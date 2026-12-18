@@ -43,7 +43,7 @@ def fig1_scaling_and_strain(data: dict) -> None:
     ns = np.array([r["n"] for r in recs], dtype=float)
     z_ref = np.array([(2 * r["ref"]["e_fp64"] - r["n"] ** 2 + 2 * C_SAFF * (r["n"] ** 1.5)) / r["n"] for r in recs])
     z_our = np.array([(2 * r["ours"]["e_fp64"] - r["n"] ** 2 + 2 * C_SAFF * (r["n"] ** 1.5)) / r["n"] for r in recs])
-    gains = np.array([0.00873834 if r["n"] == 3552 else float(r["gain_lb"]) for r in recs])
+    gains = np.array([float(r["ref_polished"]["gain_lb"]) if "ref_polished" in r else float(r["gain_lb"]) for r in recs])
     ws = np.array([r["ours"]["net"]["W"] for r in recs])
     is_new = np.array([r["bucket"] == "new_bound" for r in recs])
 

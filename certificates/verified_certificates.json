@@ -8,9 +8,9 @@
     {
       "n": 538,
       "bucket": "new_bound",
-      "note": "Golay + 3-site scar search (also below Deeter)",
+      "note": "GPU perturbation refinement (CCD seed); also certified below Deeter e.538.txt",
       "coord_file": "coords/thomson_s1_N538.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=538",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=538",
       "ref": {
         "e_fp64": 137830.13608931543,
         "max_g_inf": 5.769000309889194e-08,
@@ -96,14 +96,21 @@
       "disjoint_certified": true,
       "gain_lb": "0.0041370173567865098362972275936044752597808837890625",
       "gain_ub": "0.0041370176630513011417633606470189988613128662109375",
-      "gain_fp64": 0.004137017531320453
+      "gain_fp64": 0.004137017531320453,
+      "ref_deeter": {
+        "source": "https://deetour.net/oppp/thomson/e.538.txt",
+        "sha256": "bdf1ed9ce4bdd99d077572944e97ca5d3299a24e24f73342331f282eba1a584d",
+        "lo": "137830.13608931542583493112548108866821619664387843281886693314053360381876700557768344879150390625",
+        "hi": "137830.1360893154258349311259015211879531375151648007874351231638598846984677948057651519775390625",
+        "gain_lb": "0.004137017433694121002107348898"
+      }
     },
     {
       "n": 1382,
       "bucket": "reproduction",
-      "note": "Independent reproduction of contemporary public bound (Ref. [22])",
+      "note": "Open verified coordinates matching Astra/Pinho issue #54 upper bound",
       "coord_file": "coords/thomson_s1_N1382.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=1382",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=1382",
       "ref": {
         "e_fp64": 926576.0908468723,
         "max_g_inf": 1.6065548519800205e-05,
@@ -185,6 +192,14 @@
             3,
             3
           ]
+        },
+        "high_precision_interval": {
+          "method": "exact_integer_angular_enclosure",
+          "pairs": 954271,
+          "sha256": "fe94f43fc3435df76cd57bf0dedb30148a8e3f20c7ff82912f0cdb593132ace5",
+          "lo": "926576.06404688551824357685503742725875414297499088039770410996087690591593855060636997222900390625",
+          "hi": "926576.06404688551824357685822059738408166381348873949681810291423289527301676571369171142578125",
+          "published_issue54_upper": "926576.0640468856"
         }
       },
       "disjoint_certified": true,
@@ -195,9 +210,9 @@
     {
       "n": 2000,
       "bucket": "reproduction",
-      "note": "Independent reproduction of contemporary public bound (Ref. [22])",
+      "note": "Open verified coordinates matching Astra/Pinho issue #54 upper bound",
       "coord_file": "coords/thomson_s1_N2000.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=2000",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=2000",
       "ref": {
         "e_fp64": 1950575.5813713255,
         "max_g_inf": 9.900266899245983e-07,
@@ -282,6 +297,14 @@
             5,
             5
           ]
+        },
+        "high_precision_interval": {
+          "method": "exact_integer_angular_enclosure",
+          "pairs": 1999000,
+          "sha256": "3bc7528d7313931b7a3e7050084a679b3e7d4d212d373382d00ce29528eb1ebb",
+          "lo": "1950575.31890971424096951672037317628896794721052193621359249764424248496652580797672271728515625",
+          "hi": "1950575.31890971424096951672737555724031357098605004551906093313018430990268825553357601165771484375",
+          "published_issue54_upper": "1950575.3189097143"
         }
       },
       "disjoint_certified": true,
@@ -292,9 +315,9 @@
     {
       "n": 2192,
       "bucket": "new_bound",
-      "note": "Scar/pair rearrangement (also below Deeter)",
+      "note": "GPU perturbation refinement (CCD seed); also certified below Deeter e.2192.txt",
       "coord_file": "coords/thomson_s1_N2192.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=2192",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=2192",
       "ref": {
         "e_fp64": 2345720.9771679076,
         "max_g_inf": 1.1501148402355773e-06,
@@ -384,14 +407,21 @@
       "disjoint_certified": true,
       "gain_lb": "0.0189921176704932470613584882812574505805969238281250",
       "gain_ub": "0.0189921233832039959565918252337723970413208007812500",
-      "gain_fp64": 0.01899212086573243
+      "gain_fp64": 0.01899212086573243,
+      "ref_deeter": {
+        "source": "https://deetour.net/oppp/thomson/e.2192.txt (standalone file; index page stops at 558)",
+        "raw_http_sha256": "7f832b991ea6b2bb5a8f17b5d9623da6e8c1d0f33e7da1af799d379928d6d040",
+        "lo": "2345721.4505071998937610899815808807034045457839965820312500",
+        "hi": "2345721.4505072027466472395218488600221462547779083251953125",
+        "gain_lb": "0.4923314117092054686963820131"
+      }
     },
     {
       "n": 2500,
       "bucket": "new_bound",
-      "note": "Four-cap cooperative stitch (r=6) on H=2597, W=29",
+      "note": "In-situ 4-cap cooperative surgery (r=6) on CCD parent net (H=2597, W=29)",
       "coord_file": "coords/thomson_s1_N2500.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=2500",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=2500",
       "ref": {
         "e_fp64": 3055923.0322801196,
         "max_g_inf": 1.0103142648291855e-05,
@@ -486,9 +516,9 @@
     {
       "n": 2502,
       "bucket": "new_bound",
-      "note": "Strained Golay H=2610, W=15 + 12x (r=7, d=9) rosette-plus-pair caps (also below Shao et al.)",
+      "note": "Distorted Eisenstein/Golay parent (H=2610, W=15) + 12x (r=7, d=9) harmonic caps",
       "coord_file": "coords/thomson_s1_N2502.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=2502",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=2502",
       "ref": {
         "e_fp64": 3060842.1562919063,
         "max_g_inf": 1.6622355794337856e-06,
@@ -577,14 +607,26 @@
       "disjoint_certified": true,
       "gain_lb": "0.0825105614654171315436315126135013997554779052734375",
       "gain_ub": "0.0825105689802652086939360742690041661262512207031250",
-      "gain_fp64": 0.08251056540757418
+      "gain_fp64": 0.08251056540757418,
+      "ref_untouched_download": {
+        "source": "Original untouched CCD download (Dec 17 retrieval of Dec 12 table), N=2502",
+        "interval": {
+          "N": 2502,
+          "pairs": 3128751,
+          "kind": "decimal triples",
+          "sha256": "73678f6f5a27b530f3e0d326829ba3ac6ac8fa90f6eefeaa8b454d6bcee93571",
+          "lo": "3060842.1562919044414801117426350174355320632457733154296875",
+          "hi": "3060842.1562919082006624105218861586763523519039154052734375"
+        },
+        "gain_lb": "0.08251056146401780644339396531"
+      }
     },
     {
       "n": 2832,
       "bucket": "reproduction",
-      "note": "Independent reproduction of contemporary public bound (Ref. [22])",
+      "note": "Open verified coordinates matching Astra/Pinho issue #54 upper bound",
       "coord_file": "coords/thomson_s1_N2832.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=2832",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=2832",
       "ref": {
         "e_fp64": 3926824.750067756,
         "max_g_inf": 6.99187939023145e-07,
@@ -667,6 +709,14 @@
             9,
             9
           ]
+        },
+        "high_precision_interval": {
+          "method": "exact_integer_angular_enclosure",
+          "pairs": 4008696,
+          "sha256": "c231b6b71ea8383b3622804177632e15eaab8388dfd485ce6646f4f02360883b",
+          "lo": "3926824.4247476027503553426544156744066224150453685377208483398003835418421658687293529510498046875",
+          "hi": "3926824.4247476027503553426690888051105018280014076088586631729793197109756874851882457733154296875",
+          "published_issue54_upper": "3926824.4247476028"
         }
       },
       "disjoint_certified": true,
@@ -677,9 +727,9 @@
     {
       "n": 3182,
       "bucket": "new_bound",
-      "note": "Golay + 5-site scar/pair search",
+      "note": "GPU perturbation refinement (CCD seed)",
       "coord_file": "coords/thomson_s1_N3182.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=3182",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=3182",
       "ref": {
         "e_fp64": 4963364.317394707,
         "max_g_inf": 2.0522790361227596e-06,
@@ -772,9 +822,9 @@
     {
       "n": 3552,
       "bucket": "new_bound",
-      "note": "Scar/pair rearrangement",
+      "note": "GPU perturbation refinement (CCD seed); separate polished CCD reference certified",
       "coord_file": "coords/thomson_s1_N3552.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=3552",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=3552",
       "ref": {
         "e_fp64": 6191355.686658502,
         "max_g_inf": 0.12953528779607237,
@@ -866,14 +916,21 @@
       "disjoint_certified": true,
       "gain_lb": "0.0087532854314456010058620449854061007499694824218750",
       "gain_ub": "0.0087533009666436178974890935933217406272888183593750",
-      "gain_fp64": 0.008753293193876743
+      "gain_fp64": 0.008753293193876743,
+      "ref_polished": {
+        "source": "Polished CCD Dec 12 reference (max |g_tan| < 1e-11)",
+        "sha256": "525bf28fbb9f0e4f30d5c095a8c7e6addda4b91d9831702166c34271af2c38c6",
+        "lo": "6191355.68664354541699838324867476634162630658464501664443695172490578215729328803718090057373046875",
+        "hi": "6191355.6866435454169983832724062495457393151626366363700360029298508379724808037281036376953125",
+        "gain_lb": "0.008738331986159845246298285324"
+      }
     },
     {
       "n": 3942,
       "bucket": "new_bound",
-      "note": "Strained Golay H=4134, W=44 + 12x (r=8, d=16) 5-site-scar-plus-3-pair caps",
+      "note": "Distorted Eisenstein/Golay parent (H=4134, W=44) + 12x (r=8, d=16) harmonic caps",
       "coord_file": "coords/thomson_s1_N3942.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=3942",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=3942",
       "ref": {
         "e_fp64": 7632893.156491105,
         "max_g_inf": 9.892238817619546e-05,
@@ -962,14 +1019,26 @@
       "disjoint_certified": true,
       "gain_lb": "0.1664149381579720365920138647197745740413665771484375",
       "gain_ub": "0.1664149574277780097020240646088495850563049316406250",
-      "gain_fp64": 0.16641494818031788
+      "gain_fp64": 0.16641494818031788,
+      "ref_untouched_download": {
+        "source": "Original untouched CCD download (Dec 17 retrieval of Dec 12 table), N=3942",
+        "interval": {
+          "N": 3942,
+          "pairs": 7767711,
+          "kind": "decimal triples",
+          "sha256": "9dbf9b70c46656b85f3765691ff96011fe21ce3f7682f6e02ed46c81145829be",
+          "lo": "7632893.1564911013841152609415985352825373411178588867187500",
+          "hi": "7632893.1564911110261906213025895340251736342906951904296875"
+        },
+        "gain_lb": "0.1664149381512898262513999725"
+      }
     },
     {
       "n": 4352,
       "bucket": "reproduction",
-      "note": "Independent reproduction of contemporary public bound (Ref. [22])",
+      "note": "Open verified coordinates matching Astra/Pinho issue #54 upper bound",
       "coord_file": "coords/thomson_s1_N4352.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=4352",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=4352",
       "ref": {
         "e_fp64": 9311272.97380392,
         "max_g_inf": 3.1601170027491626e-06,
@@ -1052,6 +1121,14 @@
             16,
             16
           ]
+        },
+        "high_precision_interval": {
+          "method": "exact_integer_angular_enclosure",
+          "pairs": 9467776,
+          "sha256": "e2db390e4b06951ce2697bb6be7a6820afa1e162642fae0d7d3fb0f1b88e7153",
+          "lo": "9311272.32910582061669636143443434587316694417163571531625455846015171346152783371508121490478515625",
+          "hi": "9311272.32910582061669636147093254313325583481991158858216695026754905484267510473728179931640625",
+          "published_issue54_upper": "9311272.3291058207"
         }
       },
       "disjoint_certified": true,
@@ -1062,9 +1139,9 @@
     {
       "n": 5792,
       "bucket": "new_bound",
-      "note": "Localized 5-7 dislocation-pair melts and glides",
+      "note": "Localized 5-7 dislocation-pair glides (CCD seed)",
       "coord_file": "coords/thomson_s1_N5792.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=5792",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=5792",
       "ref": {
         "e_fp64": 16529987.43682929,
         "max_g_inf": 5.453388563183785e-06,
@@ -1157,9 +1234,9 @@
     {
       "n": 5872,
       "bucket": "new_bound",
-      "note": "Localized 5-7 dislocation-pair melts",
+      "note": "Localized 5-7 dislocation-pair melts (CCD seed)",
       "coord_file": "coords/thomson_s1_N5872.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=5872",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=5872",
       "ref": {
         "e_fp64": 16991482.463974323,
         "max_g_inf": 5.9302030413965375e-06,
@@ -1258,9 +1335,9 @@
     {
       "n": 9911,
       "bucket": "new_bound",
-      "note": "Strained D3 barrel net H=10392, W=12 + 11x40 + 1x41 harmonic flowers",
+      "note": "Distorted D3 barrel net (H=10392, W=12) + 11x40 + 1x41 harmonic caps",
       "coord_file": "coords/thomson_s1_N9911.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=9911",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=9911",
       "ref": {
         "e_fp64": 48568535.83795161,
         "max_g_inf": 0.0005768780730731106,
@@ -1353,9 +1430,9 @@
     {
       "n": 9912,
       "bucket": "new_bound",
-      "note": "Strained D3 barrel net H=10392, W=12 + 12x40 harmonic flowers",
+      "note": "Distorted D3 barrel net (H=10392, W=12) + 12x40 harmonic caps",
       "coord_file": "coords/thomson_s1_N9912.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=9912",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=9912",
       "ref": {
         "e_fp64": 48578364.76567637,
         "max_g_inf": 6.251933906736614e-06,
@@ -1448,9 +1525,9 @@
     {
       "n": 9913,
       "bucket": "new_bound",
-      "note": "Strained D3 barrel net H=10392, W=12 + Voronoi insertion",
+      "note": "Distorted D3 barrel net (H=10392, W=12) + Voronoi insertion",
       "coord_file": "coords/thomson_s1_N9913.dat",
-      "ref_source": "Cambridge Cluster Database s=1 snapshot (2026-12-12), N=9913",
+      "ref_source": "Cambridge Cluster Database s=1 table dated 2026-12-12 (retrieved 2026-12-17), N=9913",
       "ref": {
         "e_fp64": 48588194.88067639,
         "max_g_inf": 0.0013164370144771848,
