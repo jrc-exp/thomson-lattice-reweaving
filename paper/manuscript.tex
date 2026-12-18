@@ -1,0 +1,259 @@
+\documentclass[aps,pre,twocolumn,superscriptaddress,showpacs,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ssp}{\mathbb{S}^2}
+
+\begin{document}
+
+\title{Discrete Lattice Re-Weaving and Harmonic Defect Surgery for Large Spherical Crystals: Application to the Thomson Problem ($s=1$)}
+
+\author{Joseph Ryan Crawford}
+\affiliation{Independent Researcher}
+
+\date{\today}
+
+\begin{abstract}
+We introduce a combinatorial optimization framework for locating low-energy configurations of large spherical crystals in the unit-sphere Thomson problem ($s=1$). Whereas continuous basin-hopping and oscillating-size single-particle searches are highly effective below $N \approx 900$, larger crystals become kinetically locked inside global integer parent triangulations whose rearrangement requires simultaneously rewiring thousands of hexagonal bonds across the sphere. Building on earlier observations that slightly broken icosahedral symmetry lowers electrostatic energy, we parameterize the exterior hexagonal crystal as a 30-edge integer triangulation of the icosahedron over the Eisenstein lattice $\Z[\zeta_6]$ with controlled nonzero quadratic distortion strain $W > 0$. Reducing the linear face-closure constraints modulo~3 reveals that valid strained parent nets lie inside the 243-word dual ternary Golay code over $\F_3^{11}$, enabling rapid algebraic enumeration of competing parent lattices up to $N \approx 10^4$. Localized vertex defect complexes are extracted by affine holonomy transport, encoded by coordinate-free canonical spiral degree codes, transplanted into pentagonal cavities via exact discrete-harmonic maps, and optimized through mirror-deduplicated orientation sweeps and mass-conserving multi-cap cooperative surgery. Screening candidates with a degree-9 spectrally preconditioned near-field/longitudinal solver and auditing all final structures with solver-independent outward-rounded dyadic integer intervals, we obtain twelve strictly improved numerical upper bounds relative to the December 12, 2026 Cambridge Cluster Database $s=1$ table---at $N = 538$ and eleven large sizes spanning $N = 2192$ through $N = 9913$---while independently reproducing four contemporary large-$N$ public upper bounds ($N = 1382, 2000, 2832, 4352$), thereby improving upon all 15 listed Cambridge configurations with $N \ge 1382$. Every reported energy inequality is established by disjoint certified intervals with verified tangent gradients $\max_i \|g_i^{\mathrm{tan}}\|_\infty < 10^{-10}$. Notably, all 16 certified structures occupy nonzero-strain ($W > 0$) parent lattices rather than unstrained ($W = 0$) Goldberg icosahedra. All energies are presented strictly as improved numerical upper bounds; global optimality remains open.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+J.~J.~Thomson originally posed the question of how identical repelling point charges arrange themselves on a spherical surface in the context of atomic structure~\cite{Thomson1904}. Minimizing the electrostatic ($s=1$ Riesz) potential energy
+\begin{equation}
+  E(X) = \sum_{1 \le i < j \le N} \frac{1}{\|x_i - x_j\|}, \qquad x_i \in \Ssp \subset \R^3,
+  \label{eq:thomson}
+\end{equation}
+has since become a central model of spherical crystallography across length scales, informing viral capsid assembly~\cite{CasparKlug1962}, colloidal emulsions~\cite{Bausch2003}, fullerene and curved-graphene elasticity~\cite{Bowick2000,Bowick2002,GiomiBowick2007}, and the seventh entry in Smale's list of mathematical problems for the twenty-first century~\cite{Smale1998,SaffKuijlaars1997}. Rigorous proofs of global optimality exist only for $N \in \{2, 3, 4, 5, 6, 12\}$~\cite{Schwartz2013}, while the number of distinct local minima grows rapidly with $N$~\cite{WalesUlker2006}.
+
+By Euler's polyhedron theorem on the Delaunay triangulation of $X$, the vertex coordination numbers $d_i$ satisfy $\sum_{i=1}^N (6 - d_i) = 12$; when only five-, six-, and seven-coordinate particles occur, $n_5 - n_7 = 12$. Above $N \approx 400$, isolated 5-fold disclinations become elastically unstable and dress themselves with neutral $5\text{--}7$ dislocation pairs to form grain-boundary scars~\cite{Bowick2000,Bowick2002,Bausch2003,GiomiBowick2007}, five-fold rosettes~\cite{WalesMcKayAltschuler2009}, and detached screening dislocation clouds~\cite{WalesUlker2006,MughalMoore2007}. Roshal, Myasnikova, and Rochal~\cite{Roshal2015} further demonstrated at intermediate sizes ($600 < N < 1000$) that slightly breaking exact icosahedral Caspar--Klug symmetry relieves elastic frustration and systematically lowers the electrostatic energy.
+
+Numerical progress on the Thomson problem has been driven largely by continuous global optimization---in particular basin-hopping~\cite{WalesDoye1997,WalesUlker2006,WalesMcKayAltschuler2009}, divide-and-conquer schemes in the companion planar disk geometry~\cite{Amore2016,AmoreZarate2023}, and the recently introduced Oscillating Size Hybrid Basin-Hopping (OSHBH) method of Amore and Wales~\cite{AmoreWales2026}. Reference configurations maintained in the Cambridge Cluster Database (CCD)~\cite{CCD2026} and Deeter's compilation~\cite{Deeter2026} have also been complemented by recent GPU-accelerated and automated search studies, including certified replica-exchange and region-recombination searches at $N = 912, 1382, 2502$ by Shao \emph{et al.}~\cite{Shao2026}, GPU Riemannian optimization with stress-guided operators at $N = 722, 743, 745, 777$ by Wang~\cite{Wang2026}, contemporary public upper-bound compilations~\cite{OpenRSI2026}, quenched molecular dynamics investigations in the disk~\cite{LavrovNikonov2026}, and high-precision verification audits illustrating the importance of tight relaxation and independent certification~\cite{Nadeau2026}.
+
+Despite these advances, continuous single-particle and local-perturbation methods face an increasingly steep topological barrier at $N \gtrsim 2000$. Because OSHBH propagates structural motifs across neighboring sizes via localized single-charge additions and deletions from high-symmetry ($I$ or $T$) seeds~\cite{AmoreWales2026}, individual sweeps at $N = 5792$ averaged $2.29~\mathrm{h}$ per step on a 32-core workstation, and at $N = 9911\text{--}9913$ early termination left $N = 9912$ locked in an exact $I$-symmetric parent lattice. As Amore and Wales emphasized in their conclusions~\cite{AmoreWales2026}, reaching lower-energy packings in this regime motivates moves that directly transplant defect motifs and alter the underlying global symmetry.
+
+In this paper, we formulate a combinatorial search strategy that addresses that barrier directly:
+\begin{enumerate}
+  \item \emph{Discrete lattice re-weaving:} parameterizing the exterior hexagonal crystal as a 30-edge integer triangulation of the icosahedron over $\Z[\zeta_6]$ with nonzero distortion strain $W > 0$, enumerated algebraically via the 243-word dual ternary Golay code over $\F_3^{11}$.
+  \item \emph{Coordinate-free harmonic defect surgery:} decomposing localized defect complexes via affine holonomy rings, encoding them by canonical spiral degree sequences, transplanting them into pentagonal cavities via exact discrete-harmonic maps, and optimizing discrete $C_5 \times \Z_2$ orientations together with mass-conserving multi-cap cooperative swaps.
+  \item \emph{Preconditioned relaxation and interval certification:} screening candidates with a degree-9 spectrally preconditioned near-field/longitudinal solver ($\sim 0.83~\mathrm{s}$/thread at $N = 9912$, $\sim 35\times$ faster than unpreconditioned L-BFGS) and auditing every final energy difference with solver-independent outward-rounded dyadic integer intervals.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:method} develops the integer parent-net algebra, harmonic defect surgery, preconditioned relaxation, and certification protocol. Section~\ref{sec:results} presents twelve newly certified upper bounds relative to the December 12, 2026 CCD table alongside independent reproductions of four contemporary large-$N$ bounds, together with physical case studies at $N = 9911\text{--}9913$, $N = 2500/2502$, and $N = 5792/5872$. Section~\ref{sec:negative} reports instructive negative results below $N \approx 900$ and on tightly converged intermediate benchmarks, clarifying the complementary roles of discrete re-weaving and continuous basin-hopping. Section~\ref{sec:conclusions} concludes.
+
+% ============================================================================
+\section{Combinatorial Lattice Re-Weaving and Harmonic Defect Surgery}
+\label{sec:method}
+
+\subsection{30-Edge Integer Icosahedral Nets and Dual Ternary Golay Enumeration}
+\label{sec:golay}
+
+A spherical crystal composed of 12 localized disclination complexes (scars, rosettes, or rosette-plus-dislocation flowers) separated by defect-free hexagonal domains admits a unique lifting onto a combinatorial triangulation of the icosahedron. Each of the 30 directed icosahedral macroedges $e \in \{1,\dots,30\}$ carries an Eisenstein lattice vector $u_e = (a_e, b_e) \in \Z[\zeta_6]$ (with $\zeta_6 = e^{i\pi/3}$ and squared norm $\|u_e\|^2 = a_e^2 + a_e b_e + b_e^2$). Across each of the 20 positively oriented macrofaces $f = (e_0, e_1, e_2)$, exact closure of the triangular lattice requires
+\begin{equation}
+  u_{f,0} + R_{120} u_{f,1} + R_{240} u_{f,2} = 0, \qquad \det(v_{f,0}, v_{f,1}) > 0,
+  \label{eq:closure}
+\end{equation}
+where $R_{120}$ and $R_{240}$ denote lattice rotations by $2\pi/3$ and $4\pi/3$, and $v_{f,k} = R_{120k} u_{f,k}$. The total vertex count $H$ of the intact parent triangulation (prior to replacing the 12 vertices with vacancy-bearing defect caps) satisfies the exact combinatorial identity
+\begin{equation}
+  H = 2 + \frac{1}{2} \sum_{f=1}^{20} \det(v_{f,0}, v_{f,1}), \;\;
+  \sum_{e=1}^{30} \|u_e\|^2 - W = 3(H - 2),
+  \label{eq:strain}
+\end{equation}
+where the non-negative integer \emph{quadratic distortion weight}
+\begin{equation}
+  W = \sum_{f=1}^{20} \|u_{f,0} - u_{f,1}\|^2 \ge 0
+  \label{eq:W}
+\end{equation}
+quantifies the global deviation from equilateral macrofaces. Setting $W = 0$ forces all 30 macroedges to be identical, $u_e \equiv (m, n)$, recovering the unstrained Caspar--Klug / Goldberg icosahedra $G(m,n)$ with $H = 10(m^2 + mn + n^2) + 2$~\cite{CasparKlug1962}. Permitting $W > 0$ generalizes the slightly broken icosahedral symmetry principle of Roshal \emph{et al.}~\cite{Roshal2015} to arbitrary integer $H$ (no longer restricted to $H \equiv 2 \pmod{10}$) and reduced point-group symmetries ($D_3, D_2, T, C_2, C_1$).
+
+The 20 linear face-closure constraints in Eq.~\eqref{eq:closure} induce a striking arithmetic constraint modulo~3. Grouping the 30 macroedges into 11 invariant lattice sums---five sums over the five inscribed tetrahedral edge orbits and six sums over the six antipodal vertex pairs---and reducing $a - b \pmod{3}$ yields a ternary vector in $\F_3^{11}$. Exhaustive enumeration over all $3^{11} = 177{,}147$ ternary strings confirms that valid integer triangulations occupy precisely the 243-word subspace of the \emph{dual ternary Golay code} $C_{11}^\perp \subset \F_3^{11}$~\cite{ConwaySloane1999} (comprising 1 zero word, 132 words of Hamming weight~6, and 110 words of weight~9, orthogonal to the cyclic span of $x^5 + x^4 - x^3 + x^2 - 1$).
+
+This coding-theoretic factorization reduces parent-lattice enumeration to a fast integer join over 15 symmetry-reduced trit classes. Because the signed macroedge coordinates fit within 8-bit integer bounds up to $H \approx 10{,}400$ (for $H = 10{,}392$, the orthogonal-projection envelope satisfies $38.6 < 127$), all low-strain parent lattices at a target $H$ can be enumerated exactly and canonicalized in fractions of a second (yielding, for example, 90 unique low-strain parent nets at $H = 10{,}392$, 59 at $H = 10{,}391$, and 109 at $H = 10{,}393$ in under $0.2~\mathrm{s}$).
+
+\subsection{Affine Holonomy Rings, Spiral Defect Codes, and Discrete-Harmonic Cap Transplantation}
+\label{sec:caps}
+
+To decouple local defect motifs from the global parent net without heuristic nearest-neighbor seam cutting, we transport the flat hexagonal affine connection outward from a closed loop enclosing each positive disclination complex. When the transported hexagonal distance reaches an integer graph radius $r$ consisting solely of 6-coordinate vertices, the boundary forms an exact oriented $5r$-gon with five corner vertices of exterior degree~3 and $5(r-1)$ side vertices of exterior degree~4. Since an intact hexagonal cone of radius $r$ contains $1 + \frac{5}{2} r(r-1)$ interior vertices, a defect cap with $m$ interior vertices carries an exact integer \emph{vacancy deficit}
+\begin{equation}
+  d = 1 + \frac{5}{2} r(r-1) - m, \qquad H - N = \sum_{i=1}^{12} d_i.
+  \label{eq:deficit}
+\end{equation}
+
+Every planar triangulation of such a $5r$-gon cap is encoded uniquely and without coordinates by a deterministic boundary-closing spiral traversal: starting from the oriented $5r$-gon boundary, edges incident to saturated vertices are closed first, and otherwise the oldest open boundary edge is closed by adding the next interior vertex. Recording the interior vertex indices of the pentagons (degree~5) and heptagons (degree~7), canonicalized over the 10 dihedral symmetries $D_5 \cong C_5 \times \Z_2$ of the pentagonal rim, compresses even a 186-atom defect flower ($r = 10, d = 40$) into a 21-integer code.
+
+To transplant a cataloged defect cap into vertex $i$ of any Golay parent net with boundary coordinates $X_\partial \in \R^{5r \times 3}$, we assemble the cap's combinatorial graph Laplacian $L$ and solve the discrete Dirichlet problem
+\begin{equation}
+  L_{\mathrm{in},\mathrm{in}}\,\Omega = -L_{\mathrm{in},\partial},
+  \label{eq:harmonic}
+\end{equation}
+yielding a nonnegative row-stochastic harmonic weight matrix $\Omega \in \R^{m \times 5r}$ ($\Omega_{ab} \ge 0$, $\sum_b \Omega_{ab} = 1$). Embedding the interior charges at $\hat{x}_{\mathrm{in}} = \mathrm{unit}(\Omega X_\partial^{\pi_i})$, where $\pi_i \in D_5$ selects a discrete rotation and reflection of the pentagonal rim, produces a smooth, overlap-free initial geometry directly on $\Ssp$. For reflection-symmetric cap motifs, mirror deduplication cuts the discrete alphabet per site from 10 to 5, halving the cost of single-site coordinate descent.
+
+\subsection{Multi-Hop Cooperative Cap Disproportionation and Dislocation-Pair Glides}
+\label{sec:coop}
+
+When $N$ accommodates 12 identical defect caps of deficit $d$, discrete 12-site coordinate descent over $\prod_{i=1}^{12} D_5$ on top-ranked $W > 0$ Golay parent nets rapidly locates lower-energy phases---for example, twelve $(r=7, m=97, d=9)$ rosette-plus-pair caps on $H = 2610$ at $N = 2502$, twelve $(r=8, m=125, d=16)$ five-site-scar-plus-three-pair caps on $H = 4134$ at $N = 3942$, and twelve $(r=10, m=186, d=40)$ rosette-plus-five-pair flowers on $H = 10{,}392$ at $N = 9912$.
+
+At off-shell sizes where $N \not\equiv 2 \pmod{10}$ (such as $N = 2500$, $9911$, or $9913$), uniform caps cannot tile an unstrained net without elastic mismatch. We address these systems through two complementary discrete operators:
+\begin{enumerate}
+  \item \emph{Mixed-deficit cap assembly and Voronoi interstitials:} assigning heterogeneous deficits across the 12 vertices (e.g., $11\times 40 + 1\times 41$ at $N = 9911$ and $11\times 40 + 1\times 39$ or minimum-potential Voronoi insertion on a strained parent net at $N = 9913$).
+  \item \emph{In-situ multi-hop cooperative cap surgery:} extracting 12 disjoint $r = 6$ equilibrium cavities directly from a converged crystal, pre-ranking local cap isomers across deficits $d \in \{6, 7, 8, 9, 10\}$ in a frozen exterior field, and systematically evaluating all $\binom{12}{2} = 66$ mass-conserving pairwise swaps and condensations/disproportionations $(d_i, d_j) \leftrightarrow (d_i \pm 1, d_j \mp 1)$ (such as $(9, 7) \leftrightarrow (8, 8)$), followed by simultaneous four-cap cooperative stitches built from the lowest-lying single-hop isomers.
+\end{enumerate}
+Finally, for large structures already residing on a favorable parent net with mobile screening dislocations ($N = 5792$ and $N = 5872$), localized thermal melts centered on $k \in \{2,\dots,8\}$ loose $5\text{--}7$ dislocation pairs and adjacent pair-bridge regions trigger collective 1--2 lattice-step dislocation glides while preserving the total defect count.
+
+\subsection{Spectrally Preconditioned Relaxation and Dyadic Interval Certification}
+\label{sec:verify}
+
+Direct $O(N^2)$ Coulomb force evaluations become the primary bottleneck near $N \approx 10^4$. During candidate screening, we employ a split near-field and longitudinal preconditioner that partitions $r^{-1}$ into a smooth short-range potential $r^{-1} - R^{-1} P_5(1 - (r/R)^2)$ (with fifth-degree polynomial $P_5$ matching value and derivatives at cutoff $R$) plus a degree-$L$ Legendre addition-theorem longitudinal model ($L = 7$ for $N \le 2650$, $L = 9$ for $N \ge 3942$), interleaving exact all-pairs Coulomb evaluations so no candidate is ever promoted on an approximate energy. On a single 16-thread desktop CPU (AMD Ryzen~7 9800X3D), degree-9 preconditioned relaxation converges $N = 9912$ to $|g| \approx 10^{-8}$ in $0.83~\mathrm{s}$ per thread ($\sim 35\times$ faster than unpreconditioned L-BFGS), with $< 10^{-7}$ screen-to-exact discrepancy.
+
+Every surviving candidate is deeply polished in IEEE-754 double precision using exact all-pairs Coulomb forces to unit norm ($\max_i |\|x_i\| - 1| < 10^{-15}$) and vanishing tangent gradient. Because naïve matrix-product force summation $\sum_j x_j / \|x_i - x_j\|^3$ suffers $O(N^{3/2})$ radial cancellation near $N \approx 10^4$, our independent audit evaluates the cancellation-free pairwise tangent-projected gradient
+\begin{equation}
+  g_i^{\mathrm{tan}} = -\sum_{j \ne i} \frac{(u_i - u_j) - \bigl((u_i - u_j) \cdot u_i\bigr) u_i}{\|u_i - u_j\|^3},
+  \label{eq:grad}
+\end{equation}
+where $u_i = x_i / \|x_i\|$, verifying $\max_i \|g_i^{\mathrm{tan}}\|_\infty < 10^{-10}$ on every reported structure.
+
+To eliminate floating-point rounding ambiguity (following rigorous certification protocols highlighted in Refs.~\cite{Shao2026,Wang2026,Nadeau2026}), every reference and improved ASCII coordinate file is independently verified using outward-rounded dyadic integer-interval arithmetic. Each decimal triple is parsed into an exact integer ratio, enclosed in a guaranteed binary64 box on the $2^{-53}$ grid via exact integer square roots, and accumulated in exact 128-bit outward-rounded bounds over all $\binom{N}{2}$ pairs (up to $49{,}128{,}828$ pairs at $N = 9913$). An improvement is certified strictly when the reference lower bound exceeds our upper bound:
+\begin{equation}
+  \Delta E_{\mathrm{cert}} \equiv E_{\mathrm{CCD}}^{\mathrm{lo}} - E_{\mathrm{new}}^{\mathrm{hi}} > 0.
+  \label{eq:cert}
+\end{equation}
+
+% ============================================================================
+\section{Certified Numerical Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1_scaling_and_strain.pdf}
+  \caption{(a)~Reduced asymptotic energy $Z_N = (2E_N - N^2 + 2\mathcal{C}N^{3/2})/N$ ($\mathcal{C} = 0.5530512934$~\cite{SaffKuijlaars1997}) across all 15 listed sizes $N \ge 1382$ on the December 12, 2026 Cambridge Cluster Database $s=1$ table~\cite{CCD2026}, comparing the Cambridge reference (gray dashed), our 11 newly certified large-$N$ upper bounds (red circles), and our independent exact reproductions of 4 contemporary public upper bounds~\cite{OpenRSI2026} (blue open squares). (b)~Certified energy reduction $\Delta E_{\mathrm{cert}} = E_{\mathrm{CCD}}^{\mathrm{lo}} - E_{\mathrm{new}}^{\mathrm{hi}}$ annotated with each structure's decoded parent-lattice strain weight $W$ from Eq.~\eqref{eq:W}. Every improved configuration (15/15 for $N \ge 1382$, plus $N = 538$) occupies a nonzero-strain ($W > 0$) dual-ternary-Golay parent net.}
+  \label{fig:scaling}
+\end{figure*}
+
+Table~\ref{tab:leads} presents our twelve newly certified upper bounds relative to the December 12, 2026 Cambridge Cluster Database $s=1$ table~\cite{CCD2026} (companion archive to Ref.~\cite{AmoreWales2026}). For completeness across all 15 listed CCD sizes with $N \ge 1382$, Table~\ref{tab:repro} reports our independent exact reproductions of the four remaining sizes ($N = 1382, 2000, 2832, 4352$), where our combinatorial search converged to the same ten-digit upper bounds previously established in contemporary public benchmarks~\cite{OpenRSI2026}.
+
+Comparing against other public compilations at overlapping sizes, our $N = 538$ and $N = 2192$ configurations also improve upon Deeter's table~\cite{Deeter2026} (by $0.004137$ at $538$ and $0.492331$ at $2192$), and our $N = 2502$ configuration ($3060842.073781$) improves upon both the December 12 CCD value ($3060842.156292$, $\Delta E_{\mathrm{cert}} = 0.082511$) and the November 2026 certified bound of Shao \emph{et al.}~\cite{Shao2026} ($3060842.178977$, gain $\approx 0.10520$). All combinatorial re-weaving, cap surgery, dislocation-glide, and polishing runs executed on a single 16-thread desktop CPU (with earlier exploratory searches at $538, 2192, 3182, 3552$ assisted by consumer GPU relaxation prior to CPU polishing).
+
+\begin{table*}[t]
+  \caption{Twelve newly certified upper bounds for the $s=1$ unit-sphere Thomson problem relative to the December 12, 2026 Cambridge Cluster Database (CCD)~\cite{CCD2026}. Energies are reported to 6 decimal places; $\Delta E_{\mathrm{cert}} = E_{\mathrm{CCD}}^{\mathrm{lo}} - E_{\mathrm{new}}^{\mathrm{hi}}$ is the strict lower bound from disjoint outward-rounded dyadic integer intervals. Every structure satisfies $\max_i \|g_i^{\mathrm{tan}}\|_\infty < 10^{-10}$ (Eq.~\eqref{eq:grad}) and $\max_i |\|x_i\| - 1| < 10^{-15}$. Decoded parent-lattice parameters $(H, W)$ follow Eqs.~\eqref{eq:strain}--\eqref{eq:W}; defect counts list $n_5/n_7$ ($n_5 - n_7 = 12$).}
+  \label{tab:leads}
+  \footnotesize
+  \begin{ruledtabular}
+  \begin{tabular}{rrrrcccl}
+    $N$ & $E_{\mathrm{CCD}}$ (Dec 12) & $E_{\mathrm{new}}$ (ours) & $\Delta E_{\mathrm{cert}}$ & $\max |g^{\mathrm{tan}}|$ & $(H, W)$ & $n_5/n_7$ (Ref $\to$ Ours) & Primary mechanism \\
+    \hline
+     538\footnotemark[1] &   137830.136089 &   137830.131952 & 0.004137 & $4.1\times 10^{-13}$ & $(550, 94)$    & $24/12 \to 24/12$ & Golay + 3-site scar search \\
+    2192\footnotemark[1] &  2345720.977168 &  2345720.958176 & 0.018992 & $2.6\times 10^{-12}$ & $(2272, 12)$   & $48/36 \to 48/36$ & Scar/pair rearrangement \\
+    2500                 &  3055923.032280 &  3055923.019264 & 0.013016 & $5.4\times 10^{-12}$ & $(2597, 29)$   & $57/45 \to 54/42$ & 4-cap cooperative stitch ($r=6$) \\
+    2502\footnotemark[2] &  3060842.156292 &  3060842.073781 & 0.082511 & $9.7\times 10^{-12}$ & $(2610, 15)$   & $54/42 \to 84/72$ & Golay + $12\times (r=7, d=9)$ \\
+    3182                 &  4963364.317395 &  4963364.249462 & 0.067933 & $3.6\times 10^{-12}$ & $(3322, 48)$   & $60/48 \to 60/48$ & Golay + 5-site scar/pair search \\
+    3552                 &  6191355.686659 &  6191355.677905 & 0.008753 & $5.4\times 10^{-12}$ & $(3712, 228)$  & $63/51 \to 63/51$ & Scar/pair rearrangement \\
+    3942                 &  7632893.156491 &  7632892.990076 & 0.166415 & $6.0\times 10^{-11}$ & $(4134, 44)$   & $72/60 \to 72/60$ & Golay + $12\times (r=8, d=16)$ \\
+    5792                 & 16529987.436829 & 16529987.163946 & 0.272883 & $9.7\times 10^{-11}$ & $(6116, 324)$  & $84/72 \to 84/72$ & Localized 5--7 pair glides \\
+    5872                 & 16991482.463974 & 16991482.431594 & 0.032380 & $5.9\times 10^{-11}$ & $(6210, 174)$  & $90/78 \to 90/78$ & Localized 5--7 pair melts \\
+    9911                 & 48568535.837952 & 48568535.674387 & 0.163564 & $4.9\times 10^{-11}$ & $(10392, 12)$  & $132/120 \to 132/120$ & $D_3$ net + $11\times 40 + 1\times 41$ \\
+    9912                 & 48578364.765676 & 48578364.628343 & 0.137333 & $4.4\times 10^{-11}$ & $(10392, 12)$  & $132/120 \to 132/120$ & $D_3$ net + $12\times 40$ \\
+    9913                 & 48588194.880676 & 48588194.712147 & 0.168529 & $5.3\times 10^{-11}$ & $(10392, 12)$  & $132/120 \to 132/120$ & $D_3$ net + Voronoi insert \\
+  \end{tabular}
+  \end{ruledtabular}
+  \footnotetext[1]{Also strictly below Deeter's compilation~\cite{Deeter2026} (by $0.004137$ at $538$ and $0.492331$ at $2192$).}
+  \footnotetext[2]{Also strictly below the certified bound of Shao \emph{et al.}~\cite{Shao2026} ($3060842.178977$, gain $\approx 0.10520$).}
+\end{table*}
+
+\begin{table*}[t]
+  \caption{Independent reproductions of the four remaining large-$N$ CCD sizes ($N \ge 1382$), matching previously reported contemporary public upper bounds~\cite{OpenRSI2026} to full verified precision. Listed separately from Table~\ref{tab:leads} to credit prior discovery while documenting their decoded $(H, W)$ strained Golay parent nets.}
+  \label{tab:repro}
+  \begin{ruledtabular}
+  \begin{tabular}{rrrrcccl}
+    $N$ & $E_{\mathrm{CCD}}$ (Dec 12) & $E_{\mathrm{repro}}$ & $\Delta E_{\mathrm{cert}}$ vs CCD & $\max |g^{\mathrm{tan}}|$ & $(H, W)$ & $n_5/n_7$ & Defect makeup \\
+    \hline
+    1382 &  926576.090847 &  926576.064047 & 0.026800 & $2.1\times 10^{-12}$ & $(1418, 60)$ & $36/24$ & $12\times 5$-site scars ($D_2$) \\
+    2000 & 1950575.581371 & 1950575.318910 & 0.262462 & $3.5\times 10^{-12}$ & $(2066, 36)$ & $62/50$ & $7$ rosettes + $5\times 5$-site + $5$ pairs \\
+    2832 & 3926824.750068 & 3926824.424748 & 0.325320 & $7.0\times 10^{-12}$ & $(2940, 30)$ & $84/72$ & $12$ rosettes + $12$ pairs ($D_3$) \\
+    4352 & 9311272.973804 & 9311272.329106 & 0.644698 & $2.0\times 10^{-11}$ & $(4544, 20)$ & $72/60$ & $12\times 5$-site scars + $36$ pairs ($D_2$) \\
+  \end{tabular}
+  \end{ruledtabular}
+\end{table*}
+
+\subsection{Global Re-Weaving at $N = 9911, 9912, 9913$: Escaping $G(15,22)$ onto a $D_3$ Barrel Net}
+\label{sec:9912}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_9912_barrel_net.pdf}
+  \caption{(a)~Mollweide projection of the topological defects ($132$ five-fold sites, red filled circles; $120$ seven-fold sites, black open rings) of our certified $N=9912$ upper bound on the $D_3$ barrel net ($H=10{,}392, W=12$), exhibiting 12 identical 40-vacancy flowers (each an 11-site rosette surrounded by five detached $5\text{--}7$ pairs). (b)~Certified energy reductions at $N=9911, 9912, 9913$ obtained by re-weaving all 30 macroedges from the unstrained $W=0$ Goldberg net $G(15,22)$ to the $W=12$ $D_3$ barrel net, simultaneously lowering the second-difference jamming spike $\Delta^2 E$ from $1.1873$ to $1.1298$.}
+  \label{fig:9912}
+\end{figure*}
+
+Combinatorial decoding of the December 12 CCD structures at $N = 9911, 9912, 9913$ clarifies why continuous local moves bounced off them. The CCD $N = 9912$ minimum preserves exact order-60 chiral icosahedral symmetry ($I$) on the unstrained $W = 0$ Goldberg net $G(15, 22)$ ($H = 10{,}392$, all 30 macroedges equal to $(15, 22)$), decorated with 12 identical $C_5$-symmetric 40-vacancy flowers ($r = 10, m = 186$: an 11-site rosette ringed by five detached $5\text{--}7$ pairs at angular radius $0.1934~\mathrm{rad} \approx 5.4$ lattice spacings). The CCD $N = 9911$ and $N = 9913$ structures remain frozen on that exact $G(15, 22)$ net, shifting a single pair out of 60 radially outward ($0.1934 \to 0.2261~\mathrm{rad}$) or inward ($0.1934 \to 0.1614~\mathrm{rad}$) and incurring an elevated second-difference spike $\Delta^2 E = E_{9911} - 2E_{9912} + E_{9913} = 1.18728$ relative to the continuum asymptotic expectation ($\approx 0.996$).
+
+Enumerating the 90 dual-ternary-Golay parent nets at $H = 10{,}392$ immediately revealed a $W = 12$ dihedral barrel net ($D_3$ symmetry, order 6) whose 30 macroedges comprise $15 \times (17, 20)$ ($T = 1029$), $9 \times (18, 19)$ ($T = 1027$), and $6 \times (18, 20)$ ($T = 1084$). Transplanting the exact $(r = 10, d = 40)$ harmonic flower onto all 12 vertices of this $D_3$ net lowered $N = 9912$ by $\Delta E_{\mathrm{cert}} = 0.137333$ on the first pass (Fig.~\ref{fig:9912}). Assigning a single compressed vertex cap with deficit $d = 41$ produced $N = 9911$ ($\Delta E_{\mathrm{cert}} = 0.163564$, independently recovered by single-site deletion from our new $9912$ minimum), while minimum-potential Voronoi insertion on the $D_3$ net produced $N = 9913$ ($\Delta E_{\mathrm{cert}} = 0.168529$, improving on the $11\times 40 + 1\times 39$ harmonic cap by $0.000736$) and reduced $\Delta^2 E$ to $1.12985$. Crucially, transitioning from $G(15, 22)$ to the $D_3$ barrel net rotates the crystallographic orientation of every macroface and would require simultaneously rewiring $\sim 3000$ hexagonal bonds across all 20 faces under continuous coordinate perturbations.
+
+\subsection{Divergent Phases at $N = 2500$ vs $N = 2502$: Uniform Rosettes vs Four-Cap Cooperative Condensation}
+\label{sec:2500}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_2500_2502_surgery.pdf}
+  \caption{(a)~Topological defect counts $(n_5, n_7)$ contrasting the on-shell rosette phase transition at $N=2502$ ($54/42 \to 84/72$, 12 rosettes + 12 pairs, $\Delta E_{\mathrm{cert}} = 0.082511$) with the off-shell condensation at $N=2500$ ($57/45 \to 54/42$, $\Delta E_{\mathrm{cert}} = 0.013016$). (b)~Sorted per-vertex vacancy deficits $d_i$ across the 12 icosahedral corners of $N=2500$ on the shared $H=2597, W=29$ strained parent net, illustrating how the four-cap cooperative stitch condenses one $(9,7)$ pair into $(8,8)$ ($3\times 9 + 7\times 8 + 2\times 7 \to 2\times 9 + 9\times 8 + 1\times 7$).}
+  \label{fig:2500}
+\end{figure*}
+
+The adjacent sizes $N = 2502$ and $N = 2500$ demonstrate how strongly commensurability shapes defect phases (Fig.~\ref{fig:2500}). Many classical large-$N$ Thomson benchmarks satisfy $N = 10(m^2 - 6) + 2$ (for $m = 12$ and $15 \le m \le 21$, giving $1382, 2192, 2502, 2832, 3182, 3552, 3942, 4352$), originally generated by deleting a 5-atom ring around each vertex of the $G(m, 0)$ shell~\cite{WalesMcKayAltschuler2009}. At $N = 2502$, both the December 12 CCD configuration ($54/42$: 2 rosettes, 10 three-site scars, 22 pairs) and the bound of Shao \emph{et al.}~\cite{Shao2026} remained under-nucleated relative to the 12-rosette phase already favored at $N = 2832$. Discrete 12-site coordinate descent using the $(r = 7, m = 97, d = 9)$ rosette-plus-pair cap on the strained Golay parent $H = 2610, W = 15$ immediately nucleated the full $84/72$ phase (12 rosettes + 12 detached pairs), reducing the energy by $\Delta E_{\mathrm{cert}} = 0.082511$ in $16.5~\mathrm{s}$ on CPU. Analogously, at $N = 3942$, four distinct Golay parents at $H = 4134$ decorated with twelve $(r = 8, m = 125, d = 16)$ five-site-scar-plus-three-pair caps ($72/60$) improved upon the CCD bound within $30\text{--}119~\mathrm{s}$, with $W = 44$ achieving $\Delta E_{\mathrm{cert}} = 0.166415$.
+
+Conversely, $N = 2500$ ($N \equiv 0 \pmod{10}$) lies two charges below $10k + 2$, frustrating uniform 12-rosette packings: uniform $(r = 7, d = 9)$ coordinate descent on $H = 2608$ stalled at $+0.00719$ above CCD, and two-charge deletions from our improved $N = 2502$ minimum bottomed out at $+0.02797$. Improving $N = 2500$ required in-situ $r = 6$ multi-deficit cap surgery on the shared strained parent net $H = 2597, W = 29$: a simultaneous four-cap cooperative stitch condensed one $(9, 7)$ vacancy pair into $(8, 8)$ ($3\times 9 + 7\times 8 + 2\times 7 \to 2\times 9 + 9\times 8 + 1\times 7$, lowering the defect census from $57/45$ to $54/42$ at fixed $\sum d_i = 97$) and reduced the energy by $\Delta E_{\mathrm{cert}} = 0.013016$. A subsequent multi-hop deepening sweep uncovered three additional distinct structures below CCD---including a separate $H = 2598, W = 18$ shell with deficits $2\times 9 + 10\times 8$ at $-0.005349$---while confirming the $H = 2597, W = 29$ basin as our lowest bound.
+
+\subsection{Dislocation-Pair Glides at $N = 5792$ and $N = 5872$, and Universal $W > 0$ Selection}
+\label{sec:5792}
+
+At $N = 5792$ and $N = 5872$, the CCD configurations already reside on high-strain nets ($H = 6116, W = 324$ and $H = 6210, W = 174$) featuring 46--48 detached screening pairs around 12 five-to-nine-site cores. Applying localized thermal melts to clusters of loose $5\text{--}7$ pairs and adjacent pair bridges enabled 18 of 48 detached pairs at $N = 5792$ to glide 1--2 lattice spacings while conserving the $84/72$ defect count, achieving $\Delta E_{\mathrm{cert}} = 0.272883$ in under 2~min on CPU (compared with $2.29~\mathrm{h}$/step OSHBH in Ref.~\cite{AmoreWales2026}), and $\Delta E_{\mathrm{cert}} = 0.032380$ at $N = 5872$ in $12~\mathrm{s}$.
+
+Across all 16 certified configurations in Tables~\ref{tab:leads} and~\ref{tab:repro} (Fig.~\ref{fig:scaling}), a striking structural regularity emerges: \emph{none} of the 16 structures occupies an unstrained $W = 0$ Goldberg icosahedron. Even at $10k + 2$ sizes admitting exact $I$-symmetric $W = 0$ parents ($2192, 2832, 5792, 9912$), strained $W \in [12, 324]$ dual-ternary-Golay nets strictly lower the Coulomb energy by permitting anisotropic elastic accommodation across the 20 macrofaces---providing a quantitative combinatorial explanation for the symmetry-breaking trend first noted by Roshal \emph{et al.}~\cite{Roshal2015} and observed empirically in OSHBH~\cite{AmoreWales2026}.
+
+% ============================================================================
+\section{Instructive Negative Results and Regime Boundaries}
+\label{sec:negative}
+
+Equally informative for global optimization design are the regimes where combinatorial re-weaving and targeted perturbations did \emph{not} improve existing bounds:
+
+\begin{enumerate}
+  \item \emph{Sub-$900$ single-scar regime:} Across 28 tested CCD sizes in $512 \le N \le 960$---including $136{,}344$ mixed $(1, 3)$-vacancy Golay trials across $N = 900, 920, 932$, where $N = 920$ sits between competing 3-site and 5-site scar phases---only $N = 538$ yielded a new upper bound. Below $N \approx 900$, single-scar complexes span a substantial fraction of the sphere, barriers between adjacent triangulations remain modest, and continuous basin-hopping or GPU Riemannian searches~\cite{WalesUlker2006,Deeter2026,Wang2026} already locate tightly converged putative minima.
+  \item \emph{Tightly converged intermediate benchmarks ($N = 532\text{--}4352$):} On ten heavily benchmarked sizes spanning $532 \le N \le 4352$~\cite{OpenRSI2026}, our search independently recovered all ten contemporary upper bounds without improving any of them, even under an extensive battery of collective escape operators: pooled sparse-Hungarian quadratic binary combinations over 607 archived isomers (556 solves), matrix-free Lanczos 1- and 2-phonon volcano climbing, M\"obius conformal density waves, real-space geodesic-cap chirality inversions and heterogeneous cap swaps (1362/2320 escapes), and mixed-vacancy Golay sweeps. Although these moves mapped dense manifolds of metastable isomers within $+0.00018$ to $+0.04$ of baseline (and confirmed, e.g., that 5-vacancy rosettes at $N = 1382$ lie $+0.056$ above the $12 \times 5$-site scar structure), none crossed below the existing bounds.
+  \item \emph{Failure modes of local approximations at large $N$:} Three systematic failures proved instructive. First, minimal 4-atom Burgers-vector edge flips snapped back to the initial basin in 187/187 trials, confirming that dislocation glide requires melting a surrounding elastic core. Second, carving $d = 40$ cavities by Euclidean distance on strained $W > 0$ Golay nets at $N = 9911\text{--}9913$ severed unequal macroedges asymmetrically and destroyed all 12 rosettes ($\Delta E > +15$), whereas exact graph-ring holonomy boundaries immediately recovered clean 12-rosette flowers. Third, freezing distant particles during local screening distorted cooperative elastic relaxation (consistent with the ablation reported by Shao \emph{et al.}~\cite{Shao2026}), making full-sphere preconditioned relaxation indispensable prior to candidate ranking.
+\end{enumerate}
+
+% ============================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+We have demonstrated that combining 30-edge dual-ternary-Golay parent-net enumeration ($W > 0$), coordinate-free spiral defect codes, discrete-harmonic pentagonal cap transplantation, and cooperative multi-cap surgery offers a fast, CPU-tractable complement to continuous basin-hopping and OSHBH in the large-$N$ spherical Thomson problem. Using this framework, we established twelve rigorously certified numerical upper bounds improving upon the December 12, 2026 Cambridge Cluster Database $s = 1$ table up to $N = 9913$---and, together with independent reproductions of four contemporary large-$N$ bounds, improved upon all 15 listed CCD configurations with $N \ge 1382$.
+
+Two strict caveats bear repeating. First, every energy reported in Tables~\ref{tab:leads} and~\ref{tab:repro} is a certified numerical upper bound established via disjoint outward-rounded dyadic integer intervals on explicit coordinates; none constitutes a proof of global optimality. Second, discrete lattice re-weaving is most advantageous where continuous single-particle moves become kinetically trapped ($N \gtrsim 2000$), whereas continuous basin-hopping, OSHBH, and GPU Riemannian optimization remain highly effective at smaller $N$ and for continuous local polishing.
+
+\begin{acknowledgments}
+We thank D.~J.~Wales and P.~Amore for maintaining the open-access Cambridge Cluster Database~\cite{CCD2026} and publishing the OSHBH benchmark configurations~\cite{AmoreWales2026}; W.~Deeter for his curated Thomson compilation~\cite{Deeter2026}; and the authors of recent 2026 preprints and public benchmarks~\cite{Shao2026,Wang2026,OpenRSI2026,Nadeau2026} for open comparison targets and verification protocols. Large language model assistants aided software implementation and optimization; all reported coordinates and energy inequalities were verified by deterministic numerical and dyadic-interval arithmetic.
+\end{acknowledgments}
+
+\bibliography{references}
+
+\end{document}
