@@ -11,7 +11,9 @@
 #include <cmath>
 #include <cstdint>
 
-#if defined(__AVX512F__)
+// Directed conversion from binary64 to uint64_t needs AVX-512DQ.
+#if defined(__AVX512F__) && defined(__AVX512DQ__)
+#define THOMSON_AVX512 1
 #include <immintrin.h>
 #else
 #include <cfenv>
@@ -47,7 +49,7 @@ struct U128 {
     }
 };
 
-#if defined(__AVX512F__)
+#if defined(THOMSON_AVX512)
 
 struct VecAcc {
     __m512i sum{};
@@ -131,6 +133,12 @@ EXPORT_API int dyadic(int n, const double* x, uint64_t* dst) {
 EXPORT_API int dyadic(int n, const double* x, uint64_t* dst) {
     if (n < 2 || n > 200000) return -1;
     const int saved_round = std::fegetround();
+    if (saved_round < 0) return -4;
+    auto set_round = [saved_round](int mode) {
+        if (std::fesetround(mode) == 0) return true;
+        std::fesetround(saved_round);
+        return false;
+    };
     constexpr double scale = 0x1p52;
     constexpr double high = 4096.0;
     U128 lo_acc{}, hi_acc{};
@@ -143,14 +151,14 @@ EXPORT_API int dyadic(int n, const double* x, uint64_t* dst) {
             const double lj0 = x[j + 0 * n], lj1 = x[j + 1 * n], lj2 = x[j + 2 * n];
             const double rj0 = x[j + 3 * n], rj1 = x[j + 4 * n], rj2 = x[j + 5 * n];
 
-            std::fesetround(FE_DOWNWARD);
+            if (!set_round(FE_DOWNWARD)) return -4;
             double v0 = std::max(0.0, std::max(li0 - rj0, lj0 - ri0));
             double v1 = std::max(0.0, std::max(li1 - rj1, lj1 - ri1));
             double v2 = std::max(0.0, std::max(li2 - rj2, lj2 - ri2));
             double d2_lo = v0 * v0 + v1 * v1 + v2 * v2;
             double d_lo = std::sqrt(d2_lo);
 
-            std::fesetround(FE_UPWARD);
+            if (!set_round(FE_UPWARD)) return -4;
             double w0 = std::max(ri0 - lj0, rj0 - li0);
             double w1 = std::max(ri1 - lj1, rj1 - li1);
             double w2 = std::max(ri2 - lj2, rj2 - li2);
@@ -158,7 +166,7 @@ EXPORT_API int dyadic(int n, const double* x, uint64_t* dst) {
             double d_hi = std::sqrt(d2_hi);
             double inv_hi = 1.0 / d_lo;
 
-            std::fesetround(FE_DOWNWARD);
+            if (!set_round(FE_DOWNWARD)) return -4;
             double inv_lo = 1.0 / d_hi;
 
             if (!(inv_hi < high) || !(inv_lo <= inv_hi)) {
@@ -172,7 +180,7 @@ EXPORT_API int dyadic(int n, const double* x, uint64_t* dst) {
         }
     }
 
-    std::fesetround(saved_round);
+    if (std::fesetround(saved_round) != 0) return -4;
     if (hi_acc < lo_acc) return -3;
     dst[0] = lo_acc.lo;
     dst[1] = lo_acc.hi;

@@ -1,4 +1,4 @@
-﻿"""Generate the three vector PDF figures for paper/manuscript.tex from
+"""Generate the three vector PDF figures for paper/manuscript.tex from
 certificates/verified_certificates.json and coords/thomson_s1_N9912.dat.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ def fig1_scaling_and_strain(data: dict) -> None:
     ns = np.array([r["n"] for r in recs], dtype=float)
     z_ref = np.array([(2 * r["ref"]["e_fp64"] - r["n"] ** 2 + 2 * C_SAFF * (r["n"] ** 1.5)) / r["n"] for r in recs])
     z_our = np.array([(2 * r["ours"]["e_fp64"] - r["n"] ** 2 + 2 * C_SAFF * (r["n"] ** 1.5)) / r["n"] for r in recs])
-    gains = np.array([float(r["ref_polished"]["gain_lb"]) if "ref_polished" in r else float(r["gain_lb"]) for r in recs])
+    gains = np.array([float(r.get("ref_polished", r.get("ref_untouched_download", r))["gain_lb"]) for r in recs])
     ws = np.array([r["ours"]["net"]["W"] for r in recs])
     is_new = np.array([r["bucket"] == "new_bound" for r in recs])
 

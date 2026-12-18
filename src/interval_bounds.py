@@ -69,7 +69,8 @@ def _load_native():
         return _NATIVE
 
     ext = ".dll" if platform.system() == "Windows" else ".so"
-    lib_path = SRC_DIR / f"dyadic_bounds{ext}"
+    # Never load a cached library built before strict rounding was enabled.
+    lib_path = SRC_DIR / f"dyadic_bounds_strict{ext}"
     cpp_path = SRC_DIR / "dyadic_bounds.cpp"
 
     if not lib_path.exists() or lib_path.stat().st_mtime < cpp_path.stat().st_mtime:
@@ -77,9 +78,12 @@ def _load_native():
         if compiler is None:
             raise RuntimeError(
                 "No C++ compiler (g++ or clang++) found to build src/dyadic_bounds.cpp; "
-                "re-run with --pure-python for zero-dependency integer verification."
+                "use --pure-python for compiler-free integer verification."
             )
-        cmd = [compiler, "-O3", "-std=c++17", "-shared"]
+        # The scalar path changes the rounding mode at runtime. Keep arithmetic
+        # inside its rounding region and prohibit implicit multiply-add fusion.
+        cmd = [compiler, "-O3", "-std=c++17", "-shared", "-fno-fast-math",
+               "-frounding-math", "-ffp-contract=off"]
         if platform.system() != "Windows":
             cmd.append("-fPIC")
         # Enable AVX-512 when supported by the local CPU; falls back to portable fenv otherwise.

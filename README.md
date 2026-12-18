@@ -5,7 +5,7 @@ Certified unit-sphere coordinates, independent verification code, and manuscript
 > **Certified Upper Bounds for Large Spherical Thomson Crystals ($s = 1$) via Lattice Re-Weaving, Harmonic Defect Surgery, and Seeded Refinement**  
 > Joseph Ryan Crawford (December 2026) — [**Read the manuscript PDF**](paper/manuscript.pdf)
 
-This package contains sixteen configurations of charges on a unit sphere. Twelve improve on the December Cambridge table and four match previously reported energies at published precision. The interval comparisons establish energy inequalities. Gradients and structural assignments are numerical diagnostics. Global optimality remains open. AI research and coding agents helped design the search, run experiments, check results and draft the manuscript.
+This package contains sixteen configurations of charges on a unit sphere. Twelve improve on the December Cambridge table and four match previously reported energies at published precision. The interval comparisons establish energy inequalities. Gradients and structural assignments are numerical diagnostics. Global optimality remains open. Large language model research and coding agents (Gemini 4 Neon, Claude Fable 5.2, and ChatGPT Astra 6.3) helped design the search, run experiments, check results, and draft the manuscript (our use of ChatGPT Astra 6.3 is unrelated to the earlier Astra submission credited in Table II / OpenRSI issue #54).
 
 ---
 

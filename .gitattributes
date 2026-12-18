@@ -1,2 +1,5 @@
 coords/*.dat -text
+references/*.dat -text
+src/benchmarks/golay_a.json -text
+src/golay_check.py -text
 *.pdf binary
